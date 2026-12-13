@@ -62,20 +62,20 @@ dock 通过 `useChat(s => s.legacy.nodes)` 订阅 Chat target 的节点列表（
 
 ```sh
 pnpm install          # 安装开发依赖
-pnpm run typecheck    # tsc --noEmit（通过 tsconfig paths 解析 DSH checkout 的 lib/types）
+pnpm run typecheck    # tsc --noEmit（解析 @deepseek-ai/* 发布包自带的 lib/types）
 pnpm test             # vitest run（纯函数单元测试）
 pnpm run build        # tsdown + tsc → lib/index.js, lib/client.js, lib/types/
 ```
 
-### 基于 DSH checkout 类型检查
+### 类型检查用 npm 发布包（0.3.0-rc.1 起）
 
-`@deepseek-ai/*` 的 alpha 版本未发布到 npm：`peerDependencies` 照写 `^0.2.1-alpha.5`（仅声明），本地开发类型检查单通道解析——
+`@deepseek-ai/*` 的 rc 版本已发布到 npm：`devDependencies` 声明插件直接 import 的 5 个 client 包与 React 19 类型，`tsconfig.json` 走包自带 `exports.types`（不再有本地 checkout 的 `paths` / Windows `typeRoots`）。
 
-1. `tsconfig.json` 的 `paths` 指向 `D:/Projects/deepseek-harness/dsh/packages/*/lib/types` 与 `vendor/*/lib/types`（需该 checkout 已 `pnpm run build`）。
+另有一组 **d.ts 伴生包** 在 `devDependencies` 里（`dsh-client-store` / `dsh-client-ui-primitives` / `dsh-api-session-controller` / `dsh-api-workspace-controller` / `dsh-attachment` / `dsh-client-file-upload` / `dsh-workspace` / `dsh-session`）：发布包的 `.d.ts` 跨包引用它们但未声明为依赖，缺了会让合并类型静默退化成 `any`（`useInput` / `useChat` 的选择器参数失去推断），类型门禁会假绿。
 
-`node_modules` 不含任何 `@deepseek-ai/*` 链接：`src/` 的 `@deepseek-ai` 导入全部经 tsconfig `paths` 命中源码树类型，测试为纯函数单测、运行时不 import `@deepseek-ai`，因此无需 junction（也不存在 junction 假绿面）。
+`sessionId` / `useSession` 由 `@deepseek-ai/dsh-client-ui-session/client` 的 `SessionStandardProps` merge 提供（0.2.x 由宿主适配层合并），客户端入口保持一个 type-only 导入。
 
-`pnpm-workspace.yaml` 的 `autoInstallPeers: false` 阻止 pnpm 去 registry 拉取不存在的 peer 版本（pnpm 10 读 workspace.yaml 的这一项，不是 `.npmrc`）。
+`pnpm-workspace.yaml` 的 `autoInstallPeers: false` 阻止 pnpm 去 registry 拉取 peer 版本（pnpm 10 读 workspace.yaml 的这一项，不是 `.npmrc`）。本仓库的 workspace 配置文件是「仅设置」形态，需要 pnpm 10；pnpm 9 会因缺少 `packages` 字段拒绝安装。
 
 ### 预构建 lib/
 

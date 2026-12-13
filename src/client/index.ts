@@ -22,6 +22,9 @@ import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 // Type-only: pulls the renderer's Context merge (ctx.slots).
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
+// Type-only: ui-session's SessionStandardProps merge (sessionId, useSession,
+// useProjection, useTheme) used by the dock.
+import type {} from '@deepseek-ai/dsh-client-ui-session/client'
 // Type-only: SlotMap merge (conversation.composer.dock) + ui-conversation's
 // SessionStandardProps merge (useInput, inputActions) used by the dock.
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
